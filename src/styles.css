@@ -1,0 +1,787 @@
+/* ==========================================================================
+   STEVEN(1) — Ruby Phosphor
+   A man page rendered on a ruby-red CRT.
+   ========================================================================== */
+
+/* -- Fallback faces (size-adjusted so swaps don't reflow violently) ------- */
+@font-face {
+  font-family: 'Martian Mono Fallback';
+  src: local('Courier New Bold'), local('Courier New');
+  size-adjust: 108%;
+  font-weight: 500 800;
+}
+@font-face {
+  font-family: 'Fragment Mono Fallback';
+  src: local('Courier New'), local('Menlo');
+  size-adjust: 102%;
+}
+
+:root {
+  --bakelite: #100b0a;   /* warm near-black, never pure #000 */
+  --phosphor: #ff4633;   /* ruby phosphor — headings + accents only */
+  --bloom:    #ffb1a3;   /* halation glow */
+  --tape:     #efe7d8;   /* paper-tape bone — all body copy */
+  --oxide:    #8a7a6e;   /* dim metadata */
+  --char:     #2e211d;   /* hairlines, rules */
+
+  --font-display: 'Martian Mono', 'Martian Mono Fallback', ui-monospace, monospace;
+  --font-body: 'Fragment Mono', 'Fragment Mono Fallback', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-doto: 'Doto', ui-monospace, monospace;
+
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --trunk-x: clamp(0.5rem, 2vw, 1.75rem);
+  --measure: 64ch;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bakelite);
+  color: var(--tape);
+  font-family: var(--font-body);
+  font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1rem);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--phosphor); color: var(--bakelite); }
+
+a {
+  color: var(--phosphor);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 70, 51, 0.45);
+  transition: text-shadow 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+a:hover, a:focus-visible {
+  border-bottom-color: var(--bloom);
+  text-shadow: 0 0 14px rgba(255, 177, 163, 0.75);
+}
+a:focus-visible { outline: 1px dashed var(--phosphor); outline-offset: 3px; }
+
+.doto { font-family: var(--font-doto); font-weight: 700; letter-spacing: 0.08em; }
+.ok { color: var(--phosphor); }
+.manref { color: var(--phosphor); white-space: nowrap; }
+
+/* -- CRT atmosphere: vignette + scanlines --------------------------------- */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  background: radial-gradient(ellipse 120% 105% at 50% 45%, transparent 58%, rgba(5, 2, 2, 0.55) 100%);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 61;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 177, 163, 0.045) 0px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: screen;
+  animation: phosphor-breathe 7s ease-in-out infinite;
+}
+@keyframes phosphor-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.78; }
+}
+@media (max-width: 480px) {
+  body::after { display: none; } /* scanline moire on small OLED */
+}
+
+/* -- Page frame ------------------------------------------------------------ */
+.page {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  position: relative;
+}
+
+/* -- Trunk line: signal trace down the left margin ------------------------- */
+.trunk {
+  position: fixed;
+  top: 0; bottom: 0;
+  left: var(--trunk-x);
+  width: 1px;
+  background: var(--char);
+  z-index: 50;
+}
+.trunk__pulse {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 5px; height: 26px;
+  border-radius: 3px;
+  background: var(--phosphor);
+  box-shadow: 0 0 12px 2px rgba(255, 70, 51, 0.65);
+}
+
+/* -- less(1) status bar ----------------------------------------------------- */
+.statusbar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.3rem calc(var(--gutter) * 0.6);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--oxide);
+  background: rgba(16, 11, 10, 0.86);
+  backdrop-filter: blur(4px);
+  border-top: 1px solid var(--char);
+  z-index: 55;
+  text-transform: uppercase;
+}
+.statusbar__pos { color: var(--phosphor); }
+
+/* -- Blinking block cursor -------------------------------------------------- */
+.cursor {
+  display: inline-block;
+  width: 0.6em; height: 1.1em;
+  margin-left: 0.18em;
+  background: var(--phosphor);
+  vertical-align: text-bottom;
+  animation: blink 1.06s steps(1) infinite;
+  box-shadow: 0 0 10px rgba(255, 70, 51, 0.6);
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ==========================================================================
+   BOOT OVERLAY
+   ========================================================================== */
+.boot { display: none; }
+.boot-pending .boot {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: fixed; inset: 0;
+  z-index: 100;
+  background: var(--bakelite);
+  padding: var(--gutter);
+}
+.boot__lines {
+  font-size: clamp(0.75rem, 2vw, 0.95rem);
+  letter-spacing: 0.06em;
+  color: var(--oxide);
+}
+.boot__line { margin: 0 0 0.45em; opacity: 0; }
+.boot__line--cmd { color: var(--tape); margin-top: 1.4em; }
+.boot__skip {
+  position: absolute;
+  bottom: 1.2rem; right: 1.4rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--oxide);
+}
+.boot__beam {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 2px;
+  background: var(--bloom);
+  box-shadow: 0 0 24px 4px var(--phosphor);
+  transform: scaleX(0);
+}
+
+/* ==========================================================================
+   MASTHEAD
+   ========================================================================== */
+.masthead { padding-top: 1.1rem; }
+.masthead__rule {
+  height: 1px;
+  background: var(--char);
+  transform-origin: left center;
+}
+.masthead__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+  letter-spacing: 0.14em;
+  color: var(--oxide);
+}
+.masthead__cell--mid { color: var(--oxide); }
+@media (max-width: 560px) { .masthead__cell--mid { display: none; } }
+
+.mannav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+  padding: 0.15rem 0;
+  border-top: 1px solid var(--char);
+  border-bottom: 1px solid var(--char);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+}
+.mannav a {
+  border-bottom: none;
+  color: var(--oxide);
+  display: inline-block;
+  padding: 0.65rem 0.2rem; /* ≥24px tap target */
+}
+.mannav a:hover, .mannav a:focus-visible { color: var(--phosphor); }
+
+/* ==========================================================================
+   HERO
+   ========================================================================== */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3.5rem);
+  min-height: calc(100vh - 8rem);
+  min-height: calc(100svh - 8rem);
+  padding: clamp(2rem, 5vh, 4rem) 0 3rem;
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 7.2vw, 5.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  margin: 0 0 clamp(1.5rem, 4vh, 3rem);
+  color: var(--tape);
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+.hero__title-word { display: inline-block; overflow: hidden; vertical-align: bottom; }
+.hero__title-word .char { display: inline-block; }
+.hero__title-sec {
+  color: var(--phosphor);
+  font-weight: 500;
+  font-size: 0.38em;
+  vertical-align: super;
+  letter-spacing: 0;
+  text-shadow: 0 0 22px rgba(255, 70, 51, 0.55);
+}
+
+.manblock { margin-bottom: clamp(1.25rem, 3vh, 2rem); }
+
+.manhead {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  color: var(--phosphor);
+  margin: 0 0 0.6rem;
+  text-transform: uppercase;
+}
+
+.hero__whatis {
+  margin: 0;
+  padding-left: 2ch;
+  max-width: 44ch;
+  font-size: clamp(0.95rem, 1.05rem + 0.3vw, 1.25rem);
+  color: var(--tape);
+}
+
+.hero__synopsis {
+  margin: 0;
+  padding-left: 2ch;
+  font-size: clamp(0.8rem, 0.78rem + 0.4vw, 1rem);
+  line-height: 2;
+}
+.syn-cmd { color: var(--tape); font-weight: 700; }
+.syn-flag { color: var(--phosphor); margin-left: 0.6ch; white-space: nowrap; }
+.syn-arg { color: var(--oxide); margin-left: 0.6ch; font-style: italic; }
+
+.hero__meta {
+  margin: 0.9rem 0 0;
+  padding-left: 2ch;
+  color: var(--oxide);
+  font-size: 0.85rem;
+}
+
+.hero__scrollcue {
+  margin: clamp(1.5rem, 5vh, 3.5rem) 0 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: var(--oxide);
+  animation: cue-pulse 2.4s ease-in-out infinite;
+}
+@keyframes cue-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+/* -- Gem canvas ------------------------------------------------------------- */
+.hero__gem {
+  position: relative;
+  height: clamp(18rem, 72vh, 46rem);
+  min-width: 0;
+}
+.hero__gem canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+}
+.gem-fallback {
+  margin: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--phosphor);
+  font-size: clamp(0.4rem, 1.1vw, 0.7rem);
+  line-height: 1.15;
+  text-shadow: 0 0 18px rgba(255, 70, 51, 0.5);
+  user-select: none;
+}
+
+/* ==========================================================================
+   SECTIONS (man-page blocks)
+   ========================================================================== */
+.section { padding: clamp(3.5rem, 10vh, 7rem) 0; }
+
+.manhead--major {
+  font-size: clamp(1.1rem, 2.6vw, 1.7rem);
+  letter-spacing: 0.18em;
+  margin-bottom: clamp(1.5rem, 4vh, 2.75rem);
+  text-shadow: 0 0 26px rgba(255, 70, 51, 0.35);
+  position: relative;
+}
+.manhead__sub {
+  color: var(--oxide);
+  font-weight: 500;
+  font-size: 0.55em;
+  letter-spacing: 0.14em;
+  text-shadow: none;
+  text-transform: lowercase;
+}
+/* jack ping — flashes when the trunk pulse passes a heading */
+.manhead--major::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--gutter) + 0.2rem);
+  top: 0.5em;
+  width: 0.55rem; height: 1px;
+  background: var(--char);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.manhead--major.is-lit::before {
+  background: var(--phosphor);
+  box-shadow: 0 0 10px var(--phosphor);
+}
+
+.section__body { padding-left: clamp(0ch, 2vw, 4ch); }
+
+/* -- DESCRIPTION ------------------------------------------------------------ */
+.desc__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+.desc__copy p {
+  max-width: var(--measure);
+  margin: 0 0 1.4em;
+}
+
+.chemistry {
+  margin: 2.5rem 0 0;
+  padding: 1.5rem 1.75rem;
+  border-left: 2px solid var(--phosphor);
+  background: rgba(255, 70, 51, 0.04);
+}
+.chemistry__ref {
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: var(--oxide);
+  margin-bottom: 0.8rem;
+}
+.chemistry blockquote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1rem, 2.2vw, 1.35rem);
+  line-height: 1.5;
+  color: var(--tape);
+}
+.chemistry__footnote {
+  margin: 1rem 0 0;
+  font-size: 0.75rem;
+  color: var(--oxide);
+  font-style: italic;
+}
+
+.history {
+  border: 1px solid var(--char);
+  padding: 1.4rem 1.5rem;
+}
+.history .manhead { color: var(--oxide); }
+.history__list { margin: 0; }
+.history__list div {
+  display: flex;
+  gap: 1.5ch;
+  padding: 0.45rem 0;
+  border-bottom: 1px dashed var(--char);
+}
+.history__list dt { color: var(--phosphor); min-width: 4ch; }
+.history__list dd { margin: 0; color: var(--tape); }
+.history__note {
+  margin: 0.9rem 0 0;
+  font-size: 0.75rem;
+  color: var(--oxide);
+}
+
+.readout {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.6rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--char);
+}
+.readout__num {
+  font-size: clamp(2.6rem, 5vw, 3.6rem);
+  color: var(--phosphor);
+  text-shadow: 0 0 24px rgba(255, 70, 51, 0.45);
+  line-height: 1;
+  min-width: 2.2ch;
+}
+.readout__label {
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  color: var(--oxide);
+  line-height: 1.7;
+}
+
+/* -- TICKER ------------------------------------------------------------------ */
+.ticker {
+  overflow: hidden;
+  border-top: 1px solid var(--char);
+  border-bottom: 1px solid var(--char);
+  padding: 0.7rem 0;
+  margin: 0 calc(-1 * var(--gutter));
+  white-space: nowrap;
+}
+.ticker__inner { display: inline-flex; will-change: transform; }
+.ticker__chunk {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--oxide);
+}
+
+/* -- BIN/ (projects) ----------------------------------------------------------- */
+.bin__total {
+  color: var(--oxide);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  margin: 0 0 1.4rem;
+}
+
+.bin__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: start;
+}
+
+.bin__list {
+  list-style: none;
+  margin: 0; padding: 0;
+  border-top: 1px solid var(--char);
+}
+.bin-row a {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25ch;
+  padding: 1.05rem 0.9rem;
+  border: none;
+  border-bottom: 1px solid var(--char);
+  color: var(--tape);
+  font-size: clamp(0.78rem, 0.72rem + 0.35vw, 0.95rem);
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.bin-row__perm { color: var(--oxide); font-size: 0.85em; flex-shrink: 0; }
+.bin-row__name { font-weight: 700; letter-spacing: 0.02em; } /* hyphens give natural break points */
+.bin-row__flags { color: var(--phosphor); font-size: 0.82em; margin-left: auto; text-align: right; }
+.bin-row__arrow {
+  color: var(--phosphor);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.2s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* selection-bar invert, vim style — desktop only; mobile rows stay stacked */
+@media (min-width: 768px) {
+  .bin-row.is-active a,
+  .bin-row a:hover,
+  .bin-row a:focus-visible {
+    background: var(--tape);
+    color: var(--bakelite);
+  }
+  .bin-row.is-active .bin-row__perm,
+  .bin-row a:hover .bin-row__perm,
+  .bin-row.is-active .bin-row__flags,
+  .bin-row a:hover .bin-row__flags { color: #581d16; }
+  .bin-row.is-active .bin-row__arrow,
+  .bin-row a:hover .bin-row__arrow { opacity: 1; transform: translateX(0); color: #b3001b; }
+}
+
+.bin__detail {
+  position: sticky;
+  top: 18vh;
+  border: 1px solid var(--char);
+  padding: 1.6rem 1.7rem 1.8rem;
+  min-height: 16rem;
+  display: flex;
+  flex-direction: column;
+}
+.bin__pager {
+  align-self: flex-end;
+  margin: 0 0 1.4rem;
+  color: var(--phosphor);
+  font-size: 0.8rem;
+}
+.bin__codename {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  letter-spacing: 0.02em;
+  color: var(--phosphor);
+  margin: 0 0 1rem;
+  text-shadow: 0 0 28px rgba(255, 70, 51, 0.4);
+}
+.bin__desc { margin: 0 0 1.6rem; max-width: 40ch; }
+.bin__man { margin-top: auto; margin-bottom: 0; font-size: 0.85rem; }
+.bin__man a { border-bottom: none; }
+
+/* narrow desktop (iPad portrait, small laptops): let rows wrap instead of overflowing */
+@media (min-width: 768px) and (max-width: 1080px) {
+  .bin-row a { flex-wrap: wrap; row-gap: 0.25rem; }
+}
+
+/* inline descriptions: visually hidden on desktop (still read by AT), shown on mobile */
+.bin-row__desc-inline {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* mobile: stacked rows with inline descriptions */
+@media (max-width: 767px) {
+  .bin__layout { grid-template-columns: 1fr; }
+  .bin__detail { display: none; }
+  .bin-row a { flex-wrap: wrap; row-gap: 0.3rem; }
+  .bin-row__flags { margin-left: 0; width: 100%; text-align: left; }
+  .bin-row__arrow { display: none; }
+  .bin-row__desc-inline {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0; padding: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    color: var(--oxide);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+  .bin-row__codename-inline {
+    color: var(--phosphor);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+}
+
+/* -- TALKS ------------------------------------------------------------------- */
+.talks__cmd {
+  color: var(--oxide);
+  font-size: 0.85rem;
+  margin: 0 0 1.6rem;
+}
+.talks__intro { max-width: var(--measure); margin: 0 0 2.4rem; }
+
+.talks__quote {
+  margin: 0 0 2.8rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.45rem, 4.2vw, 2.6rem);
+  line-height: 1.3;
+  color: var(--tape);
+  letter-spacing: -0.01em;
+}
+
+.talks__list {
+  list-style: none;
+  margin: 0; padding: 0;
+  border-top: 1px solid var(--char);
+}
+.talk-row {
+  display: flex;
+  align-items: baseline;
+  gap: 2ch;
+  padding: 1.1rem 0.4rem;
+  border-bottom: 1px solid var(--char);
+  flex-wrap: wrap;
+}
+.talk-row__num { color: var(--phosphor); font-size: 0.8rem; letter-spacing: 0.14em; }
+.talk-row__title { border-bottom: none; color: var(--tape); font-size: clamp(0.85rem, 0.8rem + 0.4vw, 1.05rem); }
+.talk-row__title:hover { color: var(--phosphor); }
+.talk-row__meta { margin-left: auto; color: var(--oxide); font-size: 0.72rem; letter-spacing: 0.12em; }
+@media (max-width: 560px) { .talk-row__meta { margin-left: calc(3ch + 2ch); width: 100%; } }
+
+.talks__end {
+  margin: 1.6rem 0 0;
+  color: var(--phosphor);
+  font-size: 0.8rem;
+}
+
+/* -- ENVIRONMENT --------------------------------------------------------------- */
+.env__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.env__vars { margin: 0; border: 1px solid var(--char); padding: 1.3rem 1.5rem; }
+.env__vars div {
+  display: flex;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed var(--char);
+  font-size: 0.88rem;
+}
+.env__vars div:last-child { border-bottom: none; }
+.env__vars dt { color: var(--oxide); letter-spacing: 0.08em; }
+.env__vars dd { margin: 0; color: var(--phosphor); }
+
+.env__gauges-label {
+  color: var(--oxide);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 0 0 1.4rem;
+}
+.gauge {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5ch;
+  padding: 0.5rem 0;
+  font-size: clamp(0.78rem, 0.72rem + 0.3vw, 0.92rem);
+}
+.gauge__name { width: 11ch; color: var(--tape); flex-shrink: 0; }
+.gauge__bar { color: var(--oxide); letter-spacing: 0.04em; white-space: pre; }
+.gauge__fill { color: var(--phosphor); text-shadow: 0 0 10px rgba(255, 70, 51, 0.45); }
+.gauge__rest { color: #51443c; }
+.gauge__count { color: var(--oxide); margin-left: auto; font-size: 0.95em; }
+
+@media (max-width: 767px) {
+  .env__grid, .desc__cols { grid-template-columns: 1fr; }
+  .gauge__name { width: 9ch; }
+}
+@media (max-width: 374px) {
+  .gauge { font-size: 0.68rem; }
+}
+
+/* -- FOOTER / SEE ALSO ----------------------------------------------------------- */
+.footer { padding-bottom: 4.5rem; }
+
+.seealso {
+  list-style: none;
+  margin: 0 0 3rem; padding: 0;
+  max-width: 46rem;
+  border-top: 1px solid var(--char);
+}
+.seealso__row a {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5ch;
+  padding: 0.85rem 0.4rem;
+  border-bottom: 1px solid var(--char);
+  font-size: clamp(0.85rem, 0.8rem + 0.4vw, 1.05rem);
+}
+.seealso__cmd { color: var(--phosphor); flex-shrink: 0; }
+.seealso__dots {
+  flex: 1;
+  border-bottom: 1px dotted var(--char);
+  transform: translateY(-0.3em);
+  min-width: 2ch;
+}
+.seealso__val { color: var(--tape); text-align: right; overflow-wrap: anywhere; }
+.seealso__row a:hover .seealso__val { color: var(--bloom); }
+
+.exitstatus { margin-bottom: clamp(2.5rem, 6vh, 4rem); }
+.exitstatus p { margin: 0; padding-left: 2ch; }
+
+.logout {
+  color: var(--oxide);
+  font-size: 0.85rem;
+  margin-bottom: 3.5rem;
+  min-height: 5.2em;
+}
+.logout__line { margin: 0 0 0.3em; }
+.cursor--idle { animation-duration: 1.3s; }
+
+.colophon {
+  color: var(--oxide);
+  font-size: 0.78rem;
+  max-width: var(--measure);
+}
+.colophon p { margin: 0 0 0.5em; }
+.colophon__legal { font-size: 0.7rem; }
+
+.masthead__rule--footer { margin-top: 2.5rem; }
+.masthead__row--footer { padding-bottom: 2.2rem; }
+
+/* ==========================================================================
+   HERO RESPONSIVE — gem stacks above text on small screens
+   ========================================================================== */
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    padding-top: 1rem;
+  }
+  .hero__gem {
+    order: -1;
+    height: clamp(13rem, 38vh, 20rem);
+    height: clamp(13rem, 38svh, 20rem);
+  }
+}
+
+/* ==========================================================================
+   REVEAL DEFAULTS (JS adds motion; without JS everything is visible)
+   ========================================================================== */
+.js .reveal { opacity: 0; transform: translateY(18px); }
+.js .ticker__inner { transform: translateX(0); }
+
+/* ==========================================================================
+   REDUCED MOTION — kill it all, keep the looks
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body::after { animation: none; }
+  .cursor { animation: none; }
+  .hero__scrollcue { animation: none; opacity: 0.7; }
+  .js .reveal { opacity: 1; transform: none; }
+  *, *::before, *::after {
+    animation-duration: 0.001s !important;
+    transition-duration: 0.001s !important;
+  }
+}

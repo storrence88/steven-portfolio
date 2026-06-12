@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>steven(1) — Steven Torrence · Fullstack Engineer · Dallas, TX</title>
+  <meta name="description" content="Steven Torrence — fullstack software engineer at Handshake. Ruby native, JavaScript fluent. Rails, Hotwire, React, GraphQL. Dallas, TX." />
+  <meta property="og:title" content="steven(1) — Steven Torrence" />
+  <meta property="og:description" content="Fullstack engineer; Ruby native, JavaScript fluent. Currently shipping at Handshake. Dallas, TX." />
+  <meta name="theme-color" content="#100B0A" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23100B0A'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' fill='%23FF4633' text-anchor='middle'%3E%E2%97%86%3C/text%3E%3C/svg%3E" />
+
+  <script>
+    document.documentElement.classList.add('js');
+    (function () {
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var booted = false;
+      try { booted = !!sessionStorage.getItem('steven-booted'); } catch (e) {}
+      if (!reduced && !booted) {
+        document.documentElement.classList.add('boot-pending');
+        // failsafe: if the JS bundle never arrives, don't leave a black screen
+        window.__bootFailsafe = setTimeout(function () {
+          document.documentElement.classList.remove('boot-pending');
+        }, 4000);
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@500;800&family=Fragment+Mono:ital@0;1&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@500;800&family=Fragment+Mono:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700&text=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%3A%25().%2F%E2%80%94%20&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@500;800&family=Fragment+Mono:ital@0;1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700&text=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%3A%25().%2F%E2%80%94%20&display=swap" rel="stylesheet" />
+  </noscript>
+
+  <link rel="stylesheet" href="/src/styles.css" />
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+
+  <!-- == BOOT OVERLAY ===================================================== -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot__lines">
+      <p class="boot__line">TORRENCE SYSTEMS BIOS v8.8 — DALLAS EXCHANGE</p>
+      <p class="boot__line">MEMORY CHECK .............. 208 REPOS OK</p>
+      <p class="boot__line">PHOSPHOR .................. RUBY #FF4633</p>
+      <p class="boot__line">MOUNTING /usr/share/man ............. OK</p>
+      <p class="boot__line">LOADING GEMFILE ..................... OK</p>
+      <p class="boot__line boot__line--cmd">$ man steven<span class="cursor" aria-hidden="true"></span></p>
+    </div>
+    <p class="boot__skip">PRESS ANY KEY TO SKIP</p>
+    <div class="boot__beam" aria-hidden="true"></div>
+  </div>
+
+  <!-- == TRUNK LINE (scroll signal) ====================================== -->
+  <div class="trunk" aria-hidden="true">
+    <span class="trunk__pulse" id="trunk-pulse"></span>
+  </div>
+
+  <!-- == LESS STATUS BAR ================================================= -->
+  <div class="statusbar" aria-hidden="true">
+    <span class="statusbar__file">steven(1)</span>
+    <span class="statusbar__pos doto" id="status-pos">0%</span>
+  </div>
+
+  <div class="page">
+
+    <!-- == MASTHEAD ====================================================== -->
+    <header class="masthead">
+      <div class="masthead__rule" aria-hidden="true"></div>
+      <div class="masthead__row">
+        <span class="masthead__cell" id="mast-left">STEVEN(1)</span>
+        <span class="masthead__cell masthead__cell--mid">User Commands</span>
+        <span class="masthead__cell" id="mast-right">STEVEN(1)</span>
+      </div>
+      <nav class="mannav" aria-label="Sections">
+        <a href="#description">DESCRIPTION</a>
+        <a href="#bin">BIN/</a>
+        <a href="#talks">TALKS</a>
+        <a href="#environment">ENVIRONMENT</a>
+        <a href="#see-also">SEE ALSO</a>
+      </nav>
+    </header>
+
+    <!-- == HERO / NAME + SYNOPSIS ======================================== -->
+    <section class="hero" id="name">
+      <div class="hero__text">
+        <h1 class="hero__title" id="hero-title" aria-label="steven(1)">
+          <span class="hero__title-word" aria-hidden="true">steven</span><span class="hero__title-sec" aria-hidden="true">(1)</span>
+        </h1>
+
+        <div class="manblock">
+          <h2 class="manhead">NAME</h2>
+          <p class="hero__whatis">
+            <span class="sr-only">steven — fullstack engineer; Ruby native, JavaScript fluent.</span>
+            <span class="hero__whatis-anim" id="hero-whatis" aria-hidden="true">steven — fullstack engineer; Ruby&nbsp;native, JavaScript&nbsp;fluent.</span>
+          </p>
+        </div>
+
+        <div class="manblock">
+          <h2 class="manhead">SYNOPSIS</h2>
+          <p class="hero__synopsis">
+            <span class="syn-cmd">steven</span>
+            <span class="syn-flag">[--rails]</span>
+            <span class="syn-flag">[--hotwire]</span>
+            <span class="syn-flag">[--react]</span>
+            <span class="syn-flag">[--graphql]</span>
+            <span class="syn-arg">&lt;hard-problem&gt;</span><span class="cursor" aria-hidden="true"></span>
+          </p>
+          <p class="hero__meta">
+            currently shipping at <a href="https://joinhandshake.com" target="_blank" rel="noopener">handshake(7)</a>
+            — Dallas, TX. exit status <span class="ok">0</span>.
+          </p>
+        </div>
+
+        <p class="hero__scrollcue doto" aria-hidden="true">: MANUAL PAGE STEVEN(1) LINE 1 — SCROLL</p>
+      </div>
+
+      <div class="hero__gem" id="gem-mount" role="img" aria-label="A rotating ruby gemstone rendered in ASCII characters"></div>
+    </section>
+
+    <!-- == DESCRIPTION =================================================== -->
+    <section class="section" id="description">
+      <h2 class="manhead manhead--major" data-jack>DESCRIPTION</h2>
+      <div class="section__body">
+        <div class="desc__cols">
+          <div class="desc__copy">
+            <p class="reveal">
+              Steven Torrence is a fullstack software engineer at
+              <a href="https://joinhandshake.com" target="_blank" rel="noopener">handshake(7)</a>, working out of
+              <span class="manref">dallas(7)</span>, Texas. He builds the kind of web software that ships —
+              server-rendered, realtime where it counts, and boring in all the right places.
+            </p>
+            <p class="reveal">
+              A Ruby native, he reaches for <a href="https://rubyonrails.org" target="_blank" rel="noopener">rails(7)</a>
+              first and apologizes never. Occasionally dabbles with React in his spare time; the dabbling
+              got out of hand around repository twenty-seven.
+            </p>
+
+            <figure class="chemistry reveal">
+              <figcaption class="chemistry__ref">SEE chemistry(7):</figcaption>
+              <blockquote>
+                Ruby is corundum plus a trace of chromium.<br />
+                The impurity is what makes it precious.
+              </blockquote>
+              <p class="chemistry__footnote">* Chromium content unusually high. Runs in the browser.</p>
+            </figure>
+          </div>
+
+          <aside class="history reveal">
+            <h3 class="manhead">HISTORY</h3>
+            <dl class="history__list">
+              <div><dt>2018</dt><dd>first commit pushed</dd></div>
+              <div><dt>2020</dt><dd>went fullstack on purpose</dd></div>
+              <div><dt>2026</dt><dd>still shipping</dd></div>
+            </dl>
+            <p class="history__note">see <span class="manref">git-log(1)</span> for the parts in between.</p>
+
+            <div class="readout">
+              <span class="readout__num doto" id="repo-counter" data-count="48">0</span>
+              <span class="readout__label">RUBY REPOSITORIES<br />OF 208 PUBLIC</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- == MARQUEE ======================================================= -->
+    <p class="sr-only">Working stack: ruby, rails, hotwire, turbo, stimulus, javascript, typescript, react, next, graphql, apollo, actioncable, sidekiq, postgres, redis, vite, tailwind.</p>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__inner" id="ticker-inner">
+        <span class="ticker__chunk">$ ps aux | grep steven — ruby · rails · hotwire · turbo · stimulus · javascript · typescript · react · next · graphql · apollo · actioncable · sidekiq · postgres · redis · vite · tailwind ·&nbsp;</span>
+        <span class="ticker__chunk">$ ps aux | grep steven — ruby · rails · hotwire · turbo · stimulus · javascript · typescript · react · next · graphql · apollo · actioncable · sidekiq · postgres · redis · vite · tailwind ·&nbsp;</span>
+      </div>
+    </div>
+
+    <!-- == BIN/ (PROJECTS) =============================================== -->
+    <section class="section" id="bin">
+      <h2 class="manhead manhead--major" data-jack>BIN/ <span class="manhead__sub">— selected executables</span></h2>
+
+      <div class="bin" id="bin-stage">
+        <p class="bin__total">total 208 — showing 6</p>
+
+        <div class="bin__layout">
+          <ul class="bin__list" id="bin-list">
+            <li class="bin-row" data-index="0">
+              <a href="https://github.com/storrence88/chat_app" target="_blank" rel="noopener">
+                <span class="bin-row__perm">-rwxr-xr-x</span>
+                <span class="bin-row__name">chat_app</span>
+                <span class="bin-row__flags">--rails --actioncable</span>
+                <span class="bin-row__arrow" aria-hidden="true">=&gt;</span>
+              </a>
+            </li>
+            <li class="bin-row" data-index="1">
+              <a href="https://github.com/storrence88/quote-editor" target="_blank" rel="noopener">
+                <span class="bin-row__perm">-rwxr-xr-x</span>
+                <span class="bin-row__name">quote-editor</span>
+                <span class="bin-row__flags">--rails --hotwire</span>
+                <span class="bin-row__arrow" aria-hidden="true">=&gt;</span>
+              </a>
+            </li>
+            <li class="bin-row" data-index="2">
+              <a href="https://github.com/storrence88/twilio-auth" target="_blank" rel="noopener">
+                <span class="bin-row__perm">-rwxr-xr-x</span>
+                <span class="bin-row__name">twilio-auth</span>
+                <span class="bin-row__flags">--rails --twilio</span>
+                <span class="bin-row__arrow" aria-hidden="true">=&gt;</span>
+              </a>
+            </li>
+            <li class="bin-row" data-index="3">
+              <a href="https://github.com/storrence88/discord-steam-library-bot" target="_blank" rel="noopener">
+                <span class="bin-row__perm">-rwxr-xr-x</span>
+                <span class="bin-row__name">discord-steam-library-bot</span>
+                <span class="bin-row__flags">--node --discord.js</span>
+                <span class="bin-row__arrow" aria-hidden="true">=&gt;</span>
+              </a>
+            </li>
+            <li class="bin-row" data-index="4">
+              <a href="https://github.com/storrence88/wes-bos-advanced-react" target="_blank" rel="noopener">
+                <span class="bin-row__perm">-rwxr-xr-x</span>
+                <span class="bin-row__name">wes-bos-advanced-react</span>
+                <span class="bin-row__flags">--next --graphql --ts</span>
+                <span class="bin-row__arrow" aria-hidden="true">=&gt;</span>
+              </a>
+            </li>
+            <li class="bin-row" data-index="5">
+              <a href="https://github.com/storrence88/favorite-flix" target="_blank" rel="noopener">
+                <span class="bin-row__perm">-rwxr-xr-x</span>
+                <span class="bin-row__name">favorite-flix</span>
+                <span class="bin-row__flags">--react --tmdb</span>
+                <span class="bin-row__arrow" aria-hidden="true">=&gt;</span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="bin__detail" id="bin-detail">
+            <p class="bin__pager doto" id="bin-pager">: 17%</p>
+            <h3 class="bin__codename" id="bin-codename" aria-hidden="true">PARTY LINE</h3>
+            <p class="bin__desc" id="bin-desc">
+              A Slack-grade realtime chat: channels, presence, and ActionCable doing the heavy lifting.
+            </p>
+            <p class="bin__man" id="bin-man">
+              <a href="https://github.com/storrence88/chat_app" target="_blank" rel="noopener">$ man 1 chat_app</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- Mobile/stacked descriptions are injected into the rows themselves -->
+      </div>
+    </section>
+
+    <!-- == TALKS ========================================================= -->
+    <section class="section" id="talks">
+      <h2 class="manhead manhead--major" data-jack>TALKS <span class="manhead__sub">— byte size ruby</span></h2>
+      <div class="section__body">
+        <p class="talks__cmd">$ less byte-size-ruby.md</p>
+        <p class="talks__intro reveal">
+          Short signals on a long wavelength — a running series of byte-sized Ruby talks
+          and slide decks, each small enough to fit in a coffee break.
+        </p>
+
+        <blockquote class="talks__quote reveal">
+          “If the talk runs longer than the coffee,<br />it’s two talks.”
+        </blockquote>
+
+        <ol class="talks__list">
+          <li class="talk-row reveal">
+            <span class="talk-row__num">001</span>
+            <a class="talk-row__title" href="https://github.com/storrence88/byte-size-ruby" target="_blank" rel="noopener">Byte Size Ruby — the series</a>
+            <span class="talk-row__meta">slides · ongoing</span>
+          </li>
+          <li class="talk-row reveal">
+            <span class="talk-row__num">002</span>
+            <a class="talk-row__title" href="https://github.com/storrence88/tailwind_rails_slides" target="_blank" rel="noopener">Tailwind on Rails — utility CSS without the Webpack tears</a>
+            <span class="talk-row__meta">slides · rails 6</span>
+          </li>
+          <li class="talk-row reveal">
+            <span class="talk-row__num">003</span>
+            <a class="talk-row__title" href="https://github.com/storrence88/background-processing-slides" target="_blank" rel="noopener">Background Processing — jobs, queues &amp; knowing when to wait</a>
+            <span class="talk-row__meta">slides · rails</span>
+          </li>
+        </ol>
+
+        <p class="talks__end doto" aria-hidden="true">(END)</p>
+      </div>
+    </section>
+
+    <!-- == ENVIRONMENT =================================================== -->
+    <section class="section" id="environment">
+      <h2 class="manhead manhead--major" data-jack>ENVIRONMENT</h2>
+      <div class="section__body">
+        <div class="env__grid">
+          <dl class="env__vars reveal">
+            <div><dt>EDITOR</dt><dd>=nvim</dd></div>
+            <div><dt>TERM</dt><dd>=wezterm</dd></div>
+            <div><dt>SHELL</dt><dd>=zsh</dd></div>
+            <div><dt>LANG</dt><dd>=ruby</dd></div>
+            <div><dt>FRAMEWORK</dt><dd>=rails</dd></div>
+            <div><dt>FRONTEND</dt><dd>=react|hotwire</dd></div>
+            <div><dt>API</dt><dd>=graphql</dd></div>
+            <div><dt>EMPLOYER</dt><dd>=handshake</dd></div>
+          </dl>
+
+          <div class="env__gauges">
+            <p class="env__gauges-label">public repositories by language — per github(1), june 2026</p>
+            <div class="gauge" data-value="48" data-max="48">
+              <span class="gauge__name">ruby</span>
+              <span class="gauge__bar" aria-hidden="true">[<span class="gauge__fill"></span>]</span>
+              <span class="gauge__count doto">48</span>
+            </div>
+            <div class="gauge" data-value="27" data-max="48">
+              <span class="gauge__name">javascript</span>
+              <span class="gauge__bar" aria-hidden="true">[<span class="gauge__fill"></span>]</span>
+              <span class="gauge__count doto">27</span>
+            </div>
+            <div class="gauge" data-value="14" data-max="48">
+              <span class="gauge__name">typescript</span>
+              <span class="gauge__bar" aria-hidden="true">[<span class="gauge__fill"></span>]</span>
+              <span class="gauge__count doto">14</span>
+            </div>
+            <div class="gauge" data-value="12" data-max="48">
+              <span class="gauge__name">html/css</span>
+              <span class="gauge__bar" aria-hidden="true">[<span class="gauge__fill"></span>]</span>
+              <span class="gauge__count doto">12</span>
+            </div>
+            <div class="gauge" data-value="6" data-max="48">
+              <span class="gauge__name">python</span>
+              <span class="gauge__bar" aria-hidden="true">[<span class="gauge__fill"></span>]</span>
+              <span class="gauge__count doto">6</span>
+            </div>
+            <div class="gauge" data-value="3" data-max="48">
+              <span class="gauge__name">lua</span>
+              <span class="gauge__bar" aria-hidden="true">[<span class="gauge__fill"></span>]</span>
+              <span class="gauge__count doto">3</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- == EXIT STATUS + SEE ALSO (FOOTER) =============================== -->
+    <footer class="section footer" id="see-also">
+      <div class="exitstatus">
+        <h2 class="manhead">EXIT STATUS</h2>
+        <p><span class="ok">0</span>&nbsp;&nbsp;Returned when we build something together.</p>
+      </div>
+
+      <h2 class="manhead manhead--major" data-jack>SEE ALSO</h2>
+      <div class="section__body">
+        <ul class="seealso">
+          <li class="seealso__row">
+            <a href="https://github.com/storrence88" target="_blank" rel="noopener">
+              <span class="seealso__cmd">github(1)</span>
+              <span class="seealso__dots" aria-hidden="true"></span>
+              <span class="seealso__val">storrence88</span>
+            </a>
+          </li>
+          <li class="seealso__row">
+            <a href="https://steventorrence.com" target="_blank" rel="noopener">
+              <span class="seealso__cmd">blog(1)</span>
+              <span class="seealso__dots" aria-hidden="true"></span>
+              <span class="seealso__val">steventorrence.com</span>
+            </a>
+          </li>
+          <li class="seealso__row">
+            <a href="https://twitter.com/storrence_88" target="_blank" rel="noopener">
+              <span class="seealso__cmd">twitter(1)</span>
+              <span class="seealso__dots" aria-hidden="true"></span>
+              <span class="seealso__val">@storrence_88</span>
+            </a>
+          </li>
+          <li class="seealso__row">
+            <a href="mailto:hello@steventorrence.com">
+              <span class="seealso__cmd">mail(1)</span>
+              <span class="seealso__dots" aria-hidden="true"></span>
+              <span class="seealso__val">mail -s "hello" steven</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="logout" id="logout" aria-hidden="true">
+          <p class="logout__line" id="logout-cmd">$&nbsp;</p>
+          <p class="logout__line logout__bye" id="logout-bye"></p>
+          <p class="logout__line"><span class="cursor cursor--idle"></span></p>
+        </div>
+
+        <div class="colophon">
+          <p>hand-set with <span class="manref">three(3)</span>, <span class="manref">gsap(3)</span> &amp; <span class="manref">vite(1)</span> — no frameworks were linked.</p>
+          <p class="colophon__legal">© 2026 Steven Torrence. No two stones alike.</p>
+        </div>
+      </div>
+
+      <div class="masthead__rule masthead__rule--footer" aria-hidden="true"></div>
+      <div class="masthead__row masthead__row--footer">
+        <span class="masthead__cell">Dallas, TX</span>
+        <span class="masthead__cell masthead__cell--mid">June 2026</span>
+        <span class="masthead__cell">STEVEN(1)</span>
+      </div>
+    </footer>
+
+  </div><!-- /.page -->
+
+</body>
+</html>
